@@ -1,0 +1,1084 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#172a46">
+    <title>Hoop Dreams | Basketball Shooting Lab</title>
+    <style>
+        :root {
+            color-scheme: light;
+            --navy: #172a46;
+            --navy-light: #263d5e;
+            --orange: #e27a36;
+            --orange-dark: #a94f1f;
+            --cream: #f4efe5;
+            --paper: #fffdf8;
+            --ink: #202a35;
+            --muted: #64717e;
+            --line: #ded8cb;
+            --green: #237b55;
+            --red: #a83d35;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            margin: 0;
+            color: var(--ink);
+            background:
+                radial-gradient(ellipse at 85% 0%, rgba(226, 122, 54, 0.13), transparent 34rem),
+                var(--cream);
+            font-family: "Segoe UI", Arial, sans-serif;
+        }
+
+        a {
+            color: inherit;
+        }
+
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            min-height: 68px;
+            padding: 0.8rem clamp(1rem, 5vw, 4.5rem);
+            color: #fff;
+            background: var(--navy);
+            border-bottom: 4px solid var(--orange);
+        }
+
+        .brand {
+            font-size: 0.88rem;
+            font-weight: 900;
+            letter-spacing: 0.11em;
+            text-decoration: none;
+            text-transform: uppercase;
+        }
+
+        .topbar nav {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1.25rem;
+        }
+
+        .topbar nav a {
+            color: #f3f5f8;
+            font-size: 0.88rem;
+            font-weight: 700;
+            text-decoration-thickness: 1px;
+            text-underline-offset: 4px;
+        }
+
+        .page {
+            width: min(1180px, calc(100% - 2rem));
+            margin: 2rem auto 3rem;
+        }
+
+        .intro {
+            display: flex;
+            align-items: end;
+            justify-content: space-between;
+            gap: 1.5rem;
+            margin-bottom: 1.2rem;
+        }
+
+        .eyebrow {
+            margin: 0 0 0.4rem;
+            color: var(--orange-dark);
+            font-size: 0.73rem;
+            font-weight: 900;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+        }
+
+        h1,
+        h2,
+        p {
+            margin-top: 0;
+        }
+
+        h1 {
+            margin-bottom: 0.4rem;
+            color: var(--navy);
+            font-size: clamp(2rem, 5vw, 3.45rem);
+            line-height: 1;
+        }
+
+        .intro p:last-child {
+            max-width: 650px;
+            margin-bottom: 0;
+            color: var(--muted);
+            line-height: 1.55;
+        }
+
+        .challenge-tag {
+            flex: 0 0 auto;
+            padding: 0.75rem 1rem;
+            color: #fff;
+            background: var(--orange-dark);
+            border-radius: 0.5rem;
+            font-size: 0.82rem;
+            font-weight: 900;
+            letter-spacing: 0.06em;
+            text-align: center;
+            text-transform: uppercase;
+        }
+
+        .scoreboard {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 0.8rem;
+            margin-bottom: 1rem;
+        }
+
+        .score-card {
+            padding: 0.8rem 1rem;
+            background: var(--paper);
+            border: 1px solid var(--line);
+            border-radius: 0.65rem;
+            box-shadow: 0 5px 14px rgba(23, 42, 70, 0.04);
+        }
+
+        .score-card span {
+            display: block;
+            color: var(--muted);
+            font-size: 0.69rem;
+            font-weight: 800;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+        }
+
+        .score-card strong {
+            display: block;
+            margin-top: 0.2rem;
+            color: var(--navy);
+            font-size: 1.65rem;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .game-layout {
+            display: grid;
+            grid-template-columns: minmax(0, 1.65fr) minmax(285px, 0.85fr);
+            gap: 1rem;
+            align-items: stretch;
+        }
+
+        .court-panel,
+        .controls-panel,
+        .history-panel {
+            background: var(--paper);
+            border: 1px solid var(--line);
+            border-radius: 0.75rem;
+            box-shadow: 0 10px 28px rgba(23, 42, 70, 0.07);
+        }
+
+        .court-panel {
+            min-width: 0;
+            padding: 0.65rem;
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: clamp(300px, 42vw, 490px);
+            border-radius: 0.45rem;
+            outline: none;
+            touch-action: none;
+        }
+
+        canvas:focus-visible {
+            outline: 3px solid var(--orange);
+            outline-offset: 3px;
+        }
+
+        .canvas-help {
+            margin: 0.55rem 0.2rem 0.1rem;
+            color: var(--muted);
+            font-size: 0.78rem;
+            line-height: 1.45;
+            text-align: center;
+        }
+
+        .controls-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            padding: 1.15rem;
+        }
+
+        .controls-panel h2,
+        .history-panel h2 {
+            margin: 0;
+            color: var(--navy);
+            font-size: 1.15rem;
+        }
+
+        .control-label {
+            display: block;
+            margin-bottom: 0.55rem;
+            color: var(--navy);
+            font-size: 0.78rem;
+            font-weight: 900;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+        }
+
+        .zone-buttons {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.4rem;
+        }
+
+        .zone-button {
+            min-height: 48px;
+            padding: 0.4rem 0.25rem;
+            color: var(--navy);
+            background: #f2f4f6;
+            border: 1px solid #d5dce3;
+            border-radius: 0.45rem;
+            cursor: pointer;
+            font: inherit;
+            font-size: 0.75rem;
+            font-weight: 800;
+        }
+
+        .zone-button[aria-pressed="true"] {
+            color: #fff;
+            background: var(--navy);
+            border-color: var(--navy);
+        }
+
+        button:focus-visible,
+        input:focus-visible,
+        a:focus-visible {
+            outline: 3px solid #f0a36f;
+            outline-offset: 2px;
+        }
+
+        .power-header {
+            display: flex;
+            justify-content: space-between;
+            gap: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .power-value {
+            color: var(--orange-dark);
+            font-weight: 900;
+            font-variant-numeric: tabular-nums;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            accent-color: var(--orange-dark);
+        }
+
+        .power-hint {
+            margin: 0.3rem 0 0;
+            color: var(--muted);
+            font-size: 0.77rem;
+            line-height: 1.4;
+        }
+
+        .button-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.55rem;
+        }
+
+        .action-button {
+            min-height: 48px;
+            padding: 0.7rem 0.8rem;
+            color: #fff;
+            background: var(--navy);
+            border: 0;
+            border-radius: 0.45rem;
+            cursor: pointer;
+            font: inherit;
+            font-size: 0.86rem;
+            font-weight: 900;
+        }
+
+        .action-button.primary {
+            background: var(--orange-dark);
+        }
+
+        .action-button:hover:not(:disabled) {
+            filter: brightness(1.12);
+        }
+
+        .action-button:disabled {
+            cursor: not-allowed;
+            opacity: 0.52;
+        }
+
+        .shot-feedback {
+            min-height: 2.8rem;
+            margin: 0;
+            padding: 0.7rem;
+            color: var(--navy);
+            background: #f1eee6;
+            border-radius: 0.45rem;
+            font-size: 0.85rem;
+            font-weight: 800;
+            line-height: 1.4;
+        }
+
+        .shot-feedback.made {
+            color: #15583b;
+            background: #e4f2e9;
+        }
+
+        .shot-feedback.missed {
+            color: #81312b;
+            background: #fae9e5;
+        }
+
+        .progress-wrap {
+            margin-top: auto;
+        }
+
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            gap: 1rem;
+            margin-bottom: 0.35rem;
+            color: var(--muted);
+            font-size: 0.76rem;
+            font-weight: 800;
+        }
+
+        .progress-track {
+            height: 0.65rem;
+            overflow: hidden;
+            background: #e7e2d8;
+            border-radius: 999px;
+        }
+
+        .progress-bar {
+            width: 0;
+            height: 100%;
+            background: linear-gradient(90deg, var(--orange), #e6a14c);
+            border-radius: inherit;
+            transition: width 180ms ease-out;
+        }
+
+        .history-panel {
+            margin-top: 1rem;
+            padding: 1rem 1.15rem;
+        }
+
+        .history-panel h2 {
+            margin-bottom: 0.6rem;
+        }
+
+        .shot-log {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.45rem;
+            min-height: 1.7rem;
+            margin: 0;
+            padding: 0;
+            list-style: none;
+        }
+
+        .shot-log li {
+            padding: 0.35rem 0.6rem;
+            color: var(--muted);
+            background: #f1eee6;
+            border-radius: 999px;
+            font-size: 0.74rem;
+            font-weight: 800;
+        }
+
+        .shot-log li.made {
+            color: #15583b;
+            background: #e4f2e9;
+        }
+
+        .shot-log li.missed {
+            color: #81312b;
+            background: #fae9e5;
+        }
+
+        .footer {
+            padding: 0 1rem 2rem;
+            color: var(--muted);
+            font-size: 0.8rem;
+            text-align: center;
+        }
+
+        @media (max-width: 850px) {
+            .game-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .controls-panel {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                align-items: start;
+            }
+
+            .controls-panel h2,
+            .shot-feedback,
+            .button-row,
+            .progress-wrap {
+                grid-column: 1 / -1;
+            }
+        }
+
+        @media (max-width: 560px) {
+            .topbar {
+                align-items: flex-start;
+                flex-direction: column;
+                padding: 0.8rem 1rem;
+            }
+
+            .topbar nav {
+                gap: 0.8rem;
+            }
+
+            .page {
+                width: min(100% - 1rem, 1180px);
+                margin-top: 1.2rem;
+            }
+
+            .intro {
+                align-items: flex-start;
+                flex-direction: column;
+                gap: 0.8rem;
+            }
+
+            .scoreboard {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 0.5rem;
+            }
+
+            .score-card {
+                padding: 0.65rem 0.8rem;
+            }
+
+            .score-card strong {
+                font-size: 1.4rem;
+            }
+
+            .controls-panel {
+                display: flex;
+            }
+
+            canvas {
+                height: 310px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="topbar">
+        <a class="brand" href="fromscratch.html">The Court Journal</a>
+        <nav aria-label="Site navigation">
+            <a href="fromscratch.html">Back to Court Journal</a>
+            <a href="index.html">Resume</a>
+        </nav>
+    </header>
+
+    <main class="page">
+        <section class="intro" aria-labelledby="page-title">
+            <div>
+                <p class="eyebrow">SHOOTING LAB · ARCADE CHALLENGE</p>
+                <h1 id="page-title">Hoop Dreams</h1>
+                <p>Read the rim, find your release, and build a run. Pick a spot, adjust your power, then aim on the court and let it fly.</p>
+            </div>
+            <div class="challenge-tag">60 seconds<br>21-point challenge</div>
+        </section>
+
+        <section class="scoreboard" aria-label="Game scoreboard">
+            <div class="score-card"><span>Points</span><strong id="score">0</strong></div>
+            <div class="score-card"><span>Makes</span><strong id="makes">0 / 0</strong></div>
+            <div class="score-card"><span>Hot streak</span><strong id="streak">0</strong></div>
+            <div class="score-card"><span>Time</span><strong id="time">60</strong></div>
+        </section>
+
+        <div class="game-layout">
+            <section class="court-panel" aria-label="Basketball shooting court">
+                <canvas id="court" width="1000" height="560" tabindex="0" role="application" aria-label="Basketball court. Move your pointer to aim at the hoop. Use arrow keys to adjust aim and Space to shoot."></canvas>
+                <p class="canvas-help">Move your pointer over the court to aim. You can also focus the court and use the arrow keys; press Space to shoot.</p>
+            </section>
+
+            <section class="controls-panel" aria-labelledby="controls-title">
+                <h2 id="controls-title">Set up your shot</h2>
+                <div>
+                    <span class="control-label">Choose your spot</span>
+                    <div class="zone-buttons" role="group" aria-label="Shot distance">
+                        <button class="zone-button" type="button" data-zone="paint" aria-pressed="false">Paint · 2pt</button>
+                        <button class="zone-button" type="button" data-zone="mid" aria-pressed="true">Midrange · 2pt</button>
+                        <button class="zone-button" type="button" data-zone="three" aria-pressed="false">Three · 3pt</button>
+                    </div>
+                </div>
+                <div>
+                    <div class="power-header">
+                        <label class="control-label" for="power">Shot power</label>
+                        <span class="power-value"><output id="power-value" for="power">73</output>%</span>
+                    </div>
+                    <input id="power" type="range" min="40" max="100" value="73" aria-describedby="power-hint">
+                    <p class="power-hint" id="power-hint">Each spot has a different ideal release. Match the marker for a better chance.</p>
+                </div>
+                <div class="button-row">
+                    <button class="action-button" id="start" type="button">Start 60s Run</button>
+                    <button class="action-button primary" id="shoot" type="button" disabled>Shoot the Ball</button>
+                </div>
+                <p class="shot-feedback" id="feedback" role="status" aria-live="polite">Start your run, aim near the center of the rim, and shoot.</p>
+                <div class="progress-wrap">
+                    <div class="progress-label"><span>Challenge progress</span><span id="goal-label">0 / 21 points</span></div>
+                    <div class="progress-track" id="progress-track" role="progressbar" aria-label="21 point challenge progress" aria-valuemin="0" aria-valuemax="21" aria-valuenow="0">
+                        <div class="progress-bar" id="progress-bar"></div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <section class="history-panel" aria-labelledby="history-title">
+            <h2 id="history-title">Recent shots</h2>
+            <ol class="shot-log" id="shot-log" aria-live="polite">
+                <li>Waiting for tip-off</li>
+            </ol>
+        </section>
+    </main>
+
+    <footer class="footer">Aim carefully. Power smoothly. Trust your shot.</footer>
+
+    <script>
+        (() => {
+            const canvas = document.getElementById("court");
+            const ctx = canvas.getContext("2d");
+            const powerInput = document.getElementById("power");
+            const powerOutput = document.getElementById("power-value");
+            const shootButton = document.getElementById("shoot");
+            const startButton = document.getElementById("start");
+            const feedback = document.getElementById("feedback");
+            const shotLog = document.getElementById("shot-log");
+            const zones = {
+                paint: { label: "Paint", points: 2, power: 58, chance: 0.78, playerX: 0.48 },
+                mid: { label: "Midrange", points: 2, power: 73, chance: 0.64, playerX: 0.34 },
+                three: { label: "Three", points: 3, power: 88, chance: 0.50, playerX: 0.18 }
+            };
+            const game = {
+                active: false,
+                timeLeft: 60,
+                endsAt: 0,
+                score: 0,
+                makes: 0,
+                attempts: 0,
+                streak: 0,
+                bestStreak: 0,
+                zone: "mid",
+                aim: { x: 0, y: 0 },
+                shot: null,
+                frame: 0
+            };
+            let width = 0;
+            let height = 0;
+            let scale = 1;
+
+            const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+            const hoop = () => ({ x: width * 0.77, y: height * 0.29 });
+            const aimPoint = () => {
+                const target = hoop();
+                return {
+                    x: target.x + game.aim.x * width,
+                    y: target.y + game.aim.y * height
+                };
+            };
+            const releasePoint = () => ({
+                x: width * zones[game.zone].playerX + width * 0.025,
+                y: height * 0.79
+            });
+
+            function resizeCanvas() {
+                const rect = canvas.getBoundingClientRect();
+                if (!rect.width || !rect.height) return;
+                scale = Math.min(window.devicePixelRatio || 1, 2);
+                width = rect.width;
+                height = rect.height;
+                canvas.width = Math.round(width * scale);
+                canvas.height = Math.round(height * scale);
+                ctx.setTransform(scale, 0, 0, scale, 0, 0);
+                render();
+            }
+
+            function drawCourt() {
+                const floor = ctx.createLinearGradient(0, 0, 0, height);
+                floor.addColorStop(0, "#d99b60");
+                floor.addColorStop(1, "#bd7440");
+                ctx.fillStyle = floor;
+                ctx.fillRect(0, 0, width, height);
+
+                ctx.fillStyle = "rgba(255,255,255,.07)";
+                ctx.fillRect(0, height * 0.59, width, height * 0.41);
+                ctx.strokeStyle = "rgba(255,250,239,.86)";
+                ctx.lineWidth = 3;
+                ctx.strokeRect(width * 0.035, height * 0.06, width * 0.93, height * 0.89);
+
+                ctx.beginPath();
+                ctx.moveTo(width * 0.035, height * 0.56);
+                ctx.lineTo(width * 0.965, height * 0.56);
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.arc(width * 0.5, height * 0.56, height * 0.1, 0, Math.PI * 2);
+                ctx.stroke();
+
+                ctx.beginPath();
+                ctx.moveTo(width * 0.67, height * 0.2);
+                ctx.lineTo(width * 0.85, height * 0.2);
+                ctx.lineTo(width * 0.85, height * 0.46);
+                ctx.lineTo(width * 0.67, height * 0.46);
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.ellipse(width * 0.67, height * 0.33, width * 0.14, height * 0.13, 0, -Math.PI / 2, Math.PI / 2);
+                ctx.stroke();
+
+                ctx.save();
+                ctx.setLineDash([8, 8]);
+                ctx.beginPath();
+                ctx.moveTo(width * 0.43, height * 0.16);
+                ctx.quadraticCurveTo(width * 0.08, height * 0.55, width * 0.43, height * 0.94);
+                ctx.strokeStyle = "rgba(255,250,239,.65)";
+                ctx.lineWidth = 2;
+                ctx.stroke();
+                ctx.restore();
+
+                const spot = width * zones[game.zone].playerX;
+                ctx.beginPath();
+                ctx.arc(spot, height * 0.88, 8, 0, Math.PI * 2);
+                ctx.fillStyle = "#fff4d8";
+                ctx.fill();
+                ctx.strokeStyle = "#172a46";
+                ctx.lineWidth = 3;
+                ctx.stroke();
+                ctx.fillStyle = "rgba(23,42,70,.85)";
+                ctx.font = "800 12px Segoe UI, Arial";
+                ctx.textAlign = "center";
+                ctx.fillText(zones[game.zone].label.toUpperCase(), spot, height * 0.96);
+            }
+
+            function drawHoop() {
+                const { x, y } = hoop();
+                ctx.save();
+                ctx.lineCap = "round";
+                ctx.strokeStyle = "#f4efe5";
+                ctx.lineWidth = 8;
+                ctx.beginPath();
+                ctx.moveTo(width * 0.86, height * 0.16);
+                ctx.lineTo(width * 0.86, height * 0.38);
+                ctx.stroke();
+                ctx.strokeStyle = "#172a46";
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(width * 0.86 - 4, height * 0.16);
+                ctx.lineTo(width * 0.86 - 4, height * 0.38);
+                ctx.stroke();
+
+                ctx.strokeStyle = "#f3ede1";
+                ctx.lineWidth = 2;
+                for (let i = 0; i <= 5; i++) {
+                    const startX = x - 17 + i * 6.8;
+                    ctx.beginPath();
+                    ctx.moveTo(startX, y + 6);
+                    ctx.lineTo(x - 11 + i * 4.4, y + 34);
+                    ctx.stroke();
+                }
+                ctx.beginPath();
+                ctx.moveTo(x - 16, y + 6);
+                ctx.lineTo(x + 11, y + 6);
+                ctx.moveTo(x - 13, y + 17);
+                ctx.lineTo(x + 9, y + 17);
+                ctx.moveTo(x - 11, y + 28);
+                ctx.lineTo(x + 7, y + 28);
+                ctx.stroke();
+
+                ctx.strokeStyle = "#e95d30";
+                ctx.lineWidth = 6;
+                ctx.beginPath();
+                ctx.ellipse(x, y, 22, 6, 0, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.restore();
+            }
+
+            function drawNetForeground() {
+                const { x, y } = hoop();
+                ctx.save();
+                ctx.strokeStyle = "rgba(255,250,239,.95)";
+                ctx.lineWidth = 1.5;
+                for (let i = 0; i <= 5; i++) {
+                    const startX = x - 17 + i * 6.8;
+                    ctx.beginPath();
+                    ctx.moveTo(startX, y + 6);
+                    ctx.lineTo(x - 11 + i * 4.4, y + 34);
+                    ctx.stroke();
+                }
+                ctx.beginPath();
+                ctx.moveTo(x - 16, y + 6);
+                ctx.lineTo(x + 11, y + 6);
+                ctx.moveTo(x - 13, y + 17);
+                ctx.lineTo(x + 9, y + 17);
+                ctx.moveTo(x - 11, y + 28);
+                ctx.lineTo(x + 7, y + 28);
+                ctx.stroke();
+                ctx.restore();
+            }
+
+            function drawPlayer() {
+                const baseX = width * zones[game.zone].playerX;
+                const baseY = height * 0.82;
+                ctx.save();
+                ctx.lineCap = "round";
+                ctx.lineJoin = "round";
+                ctx.fillStyle = "#172a46";
+                ctx.beginPath();
+                ctx.arc(baseX, baseY - 74, 15, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.strokeStyle = "#172a46";
+                ctx.lineWidth = 11;
+                ctx.beginPath();
+                ctx.moveTo(baseX, baseY - 56);
+                ctx.lineTo(baseX, baseY - 17);
+                ctx.moveTo(baseX, baseY - 17);
+                ctx.lineTo(baseX - 18, baseY + 9);
+                ctx.moveTo(baseX, baseY - 17);
+                ctx.lineTo(baseX + 16, baseY + 9);
+                ctx.stroke();
+
+                ctx.strokeStyle = "#e8d8c6";
+                ctx.lineWidth = 7;
+                ctx.beginPath();
+                ctx.moveTo(baseX, baseY - 47);
+                ctx.lineTo(baseX + 18, baseY - 29);
+                ctx.lineTo(baseX + width * 0.025, baseY - 28);
+                ctx.stroke();
+                ctx.fillStyle = "#e27a36";
+                ctx.fillRect(baseX - 11, baseY - 57, 22, 30);
+                ctx.fillStyle = "#fff";
+                ctx.font = "800 10px Segoe UI, Arial";
+                ctx.textAlign = "center";
+                ctx.fillText("JJ", baseX, baseY - 39);
+                ctx.restore();
+            }
+
+            function drawBall(x, y, radius) {
+                ctx.save();
+                ctx.fillStyle = "#d96d2b";
+                ctx.beginPath();
+                ctx.arc(x, y, radius, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = "#542b1b";
+                ctx.lineWidth = Math.max(1.5, radius * 0.1);
+                ctx.beginPath();
+                ctx.arc(x, y, radius * 0.96, -Math.PI / 2, Math.PI / 2);
+                ctx.moveTo(x - radius * 0.96, y);
+                ctx.lineTo(x + radius * 0.96, y);
+                ctx.moveTo(x - radius * 0.45, y - radius * 0.85);
+                ctx.quadraticCurveTo(x + radius * 0.18, y, x - radius * 0.45, y + radius * 0.85);
+                ctx.moveTo(x + radius * 0.45, y - radius * 0.85);
+                ctx.quadraticCurveTo(x - radius * 0.18, y, x + radius * 0.45, y + radius * 0.85);
+                ctx.stroke();
+                ctx.restore();
+            }
+
+            function drawAimAndTrajectory() {
+                const start = releasePoint();
+                const point = aimPoint();
+                const powerOffset = (zones[game.zone].power - Number(powerInput.value)) * height * 0.0011;
+                const endY = point.y + powerOffset;
+                const arc = height * (0.34 + Number(powerInput.value) * 0.00055);
+
+                ctx.save();
+                ctx.setLineDash([7, 8]);
+                ctx.strokeStyle = "rgba(255,255,255,.8)";
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(start.x, start.y);
+                ctx.quadraticCurveTo((start.x + point.x) / 2, (start.y + endY) / 2 - arc, point.x, endY);
+                ctx.stroke();
+                ctx.restore();
+
+                ctx.save();
+                ctx.strokeStyle = "#fff4d8";
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(point.x, point.y, 13, 0, Math.PI * 2);
+                ctx.moveTo(point.x - 19, point.y);
+                ctx.lineTo(point.x - 9, point.y);
+                ctx.moveTo(point.x + 9, point.y);
+                ctx.lineTo(point.x + 19, point.y);
+                ctx.moveTo(point.x, point.y - 19);
+                ctx.lineTo(point.x, point.y - 9);
+                ctx.moveTo(point.x, point.y + 9);
+                ctx.lineTo(point.x, point.y + 19);
+                ctx.stroke();
+                ctx.restore();
+            }
+
+            function drawShot() {
+                const shot = game.shot;
+                if (!shot) return;
+                const progress = clamp((performance.now() - shot.startedAt) / shot.duration, 0, 1);
+                const controlX = (shot.start.x + shot.end.x) / 2;
+                const controlY = (shot.start.y + shot.end.y) / 2 - shot.arc;
+                const flightProgress = Math.min(1, progress / shot.flightPortion);
+                const oneMinus = 1 - flightProgress;
+                let x = oneMinus * oneMinus * shot.start.x + 2 * oneMinus * flightProgress * controlX + flightProgress * flightProgress * shot.end.x;
+                let y = oneMinus * oneMinus * shot.start.y + 2 * oneMinus * flightProgress * controlY + flightProgress * flightProgress * shot.end.y;
+                const netProgress = shot.made ? clamp((progress - shot.flightPortion) / (1 - shot.flightPortion), 0, 1) : 0;
+                if (netProgress > 0) {
+                    y = shot.end.y + netProgress * height * 0.075;
+                    x = shot.end.x + Math.sin(netProgress * Math.PI) * 2;
+                } else if (!shot.made && progress > shot.flightPortion) {
+                    const bounceProgress = clamp((progress - shot.flightPortion) / (1 - shot.flightPortion), 0, 1);
+                    const bounceStart = shot.end;
+                    const bounceEnd = {
+                        x: bounceStart.x + shot.bounceDirection * width * 0.09,
+                        y: bounceStart.y + height * 0.14
+                    };
+                    const bounceControl = {
+                        x: bounceStart.x + shot.bounceDirection * width * 0.075,
+                        y: bounceStart.y - height * 0.12
+                    };
+                    const bounceRemainder = 1 - bounceProgress;
+                    x = bounceRemainder * bounceRemainder * bounceStart.x
+                        + 2 * bounceRemainder * bounceProgress * bounceControl.x
+                        + bounceProgress * bounceProgress * bounceEnd.x;
+                    y = bounceRemainder * bounceRemainder * bounceStart.y
+                        + 2 * bounceRemainder * bounceProgress * bounceControl.y
+                        + bounceProgress * bounceProgress * bounceEnd.y;
+                }
+
+                ctx.save();
+                ctx.fillStyle = "rgba(23,42,70,.18)";
+                ctx.beginPath();
+                ctx.ellipse(x + 8, height * 0.91, 14 * (1 - progress * 0.5), 4, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+                drawBall(x, y, Math.max(8, 17 - progress * 5));
+                if (netProgress > 0) drawNetForeground();
+
+                if (progress >= 1) {
+                    finishShot();
+                    return;
+                }
+            }
+
+            function render() {
+                if (!ctx || !width || !height) return;
+                drawCourt();
+                drawHoop();
+                drawPlayer();
+                if (game.shot) drawShot();
+                else {
+                    drawAimAndTrajectory();
+                    drawBall(releasePoint().x, releasePoint().y, 17);
+                }
+            }
+
+            function animate() {
+                render();
+                if (game.active || game.shot) {
+                    game.frame = requestAnimationFrame(animate);
+                } else {
+                    game.frame = 0;
+                }
+            }
+
+            function updateScoreboard() {
+                document.getElementById("score").textContent = game.score;
+                document.getElementById("makes").textContent = `${game.makes} / ${game.attempts}`;
+                document.getElementById("streak").textContent = game.streak;
+                document.getElementById("time").textContent = game.timeLeft;
+                document.getElementById("goal-label").textContent = `${game.score} / 21 points`;
+                document.getElementById("progress-bar").style.width = `${Math.min(100, game.score / 21 * 100)}%`;
+                const progress = document.getElementById("progress-track");
+                progress.setAttribute("aria-valuenow", Math.min(21, game.score));
+                shootButton.disabled = !game.active || Boolean(game.shot);
+                startButton.disabled = game.active || Boolean(game.shot);
+            }
+
+            function setFeedback(message, outcome) {
+                feedback.textContent = message;
+                feedback.classList.toggle("made", outcome === "made");
+                feedback.classList.toggle("missed", outcome === "missed");
+            }
+
+            function startGame() {
+                if (game.active || game.shot) return;
+                game.score = 0;
+                game.makes = 0;
+                game.attempts = 0;
+                game.streak = 0;
+                game.bestStreak = 0;
+                game.timeLeft = 60;
+                game.endsAt = Date.now() + 60000;
+                game.active = true;
+                shotLog.replaceChildren();
+                setFeedback("Clock is running. Set your aim and shoot!", "");
+                startButton.textContent = "Run in Progress";
+                updateScoreboard();
+                canvas.focus({ preventScroll: true });
+                if (!game.frame) game.frame = requestAnimationFrame(animate);
+            }
+
+            function endGame() {
+                if (game.active) game.active = false;
+                game.timeLeft = 0;
+                startButton.textContent = "Play Again";
+                const goalMet = game.score >= 21;
+                setFeedback(
+                    goalMet
+                        ? `BUZZER! ${game.score} points — challenge complete. Best streak: ${game.bestStreak}.`
+                        : `BUZZER! ${game.score} points. Need 21 to clear the challenge — try another run!`,
+                    goalMet ? "made" : "missed"
+                );
+                updateScoreboard();
+                if (!game.shot && game.frame) {
+                    cancelAnimationFrame(game.frame);
+                    game.frame = 0;
+                    render();
+                }
+            }
+
+            function aimFromPointer(event) {
+                if (game.shot) return;
+                const rect = canvas.getBoundingClientRect();
+                const px = event.clientX - rect.left;
+                const py = event.clientY - rect.top;
+                const target = hoop();
+                game.aim.x = clamp((px - target.x) / width, -0.095, 0.095);
+                game.aim.y = clamp((py - target.y) / height, -0.11, 0.11);
+                render();
+            }
+
+            function shoot() {
+                if (!game.active || game.shot) return;
+                const spec = zones[game.zone];
+                const target = hoop();
+                const point = aimPoint();
+                const aimError = Math.hypot(point.x - target.x, point.y - target.y);
+                const aimQuality = clamp(1 - aimError / (width * 0.12), 0.18, 1);
+                const powerError = Math.abs(Number(powerInput.value) - spec.power);
+                const powerQuality = clamp(1 - powerError / 65, 0.35, 1);
+                const chance = spec.chance * (0.62 + aimQuality * 0.38) * (0.55 + powerQuality * 0.45);
+                const made = Math.random() < chance;
+                const aimDirection = point.x - target.x;
+                const bounceDirection = Math.abs(aimDirection) < 3
+                    ? (Math.random() < 0.5 ? -1 : 1)
+                    : Math.sign(aimDirection);
+                const endX = made ? target.x : target.x + bounceDirection * 20;
+                const endY = made ? target.y + 5 : target.y - 2;
+
+                game.shot = {
+                    made,
+                    start: releasePoint(),
+                    end: { x: endX, y: endY },
+                    arc: height * (0.34 + Number(powerInput.value) * 0.00055),
+                    duration: 760,
+                    startedAt: performance.now(),
+                    points: spec.points,
+                    zone: spec.label,
+                    clean: made && aimError < width * 0.018 && powerError <= 5,
+                    bounceDirection,
+                    flightPortion: 0.68
+                };
+                game.shot.duration = made ? 1120 : 1050;
+                updateScoreboard();
+                canvas.focus({ preventScroll: true });
+                if (!game.frame) game.frame = requestAnimationFrame(animate);
+            }
+
+            function finishShot() {
+                const shot = game.shot;
+                if (!shot) return;
+                game.shot = null;
+                game.attempts += 1;
+                let result;
+                if (shot.made) {
+                    game.score += shot.points;
+                    game.makes += 1;
+                    game.streak += 1;
+                    game.bestStreak = Math.max(game.bestStreak, game.streak);
+                    result = shot.clean ? "SWISH!" : game.streak >= 3 ? `ON FIRE! +${shot.points}` : `BUCKET! +${shot.points}`;
+                    setFeedback(`${result} ${shot.zone} shot. Streak: ${game.streak}.`, "made");
+                } else {
+                    game.streak = 0;
+                    result = "RIM OUT";
+                    setFeedback(`${result}! The ball bounced off the hoop. Adjust your aim or release and try again.`, "missed");
+                }
+
+                const item = document.createElement("li");
+                item.className = shot.made ? "made" : "missed";
+                item.textContent = `${shot.made ? "+" + shot.points : "MISS"} · ${shot.zone}`;
+                shotLog.prepend(item);
+                while (shotLog.children.length > 5) shotLog.lastElementChild.remove();
+
+                updateScoreboard();
+                render();
+                if (game.timeLeft <= 0) {
+                    endGame();
+                } else if (game.active && !game.frame) {
+                    game.frame = requestAnimationFrame(animate);
+                }
+            }
+
+            document.querySelectorAll(".zone-button").forEach((button) => {
+                button.addEventListener("click", () => {
+                    game.zone = button.dataset.zone;
+                    document.querySelectorAll(".zone-button").forEach((zoneButton) => {
+                        zoneButton.setAttribute("aria-pressed", String(zoneButton === button));
+                    });
+                    powerInput.value = zones[game.zone].power;
+                    powerOutput.value = powerInput.value;
+                    render();
+                });
+            });
+
+            powerInput.addEventListener("input", () => {
+                powerOutput.value = powerInput.value;
+                render();
+            });
+            canvas.addEventListener("pointermove", aimFromPointer);
+            canvas.addEventListener("pointerdown", (event) => {
+                aimFromPointer(event);
+                canvas.focus({ preventScroll: true });
+            });
+            canvas.addEventListener("keydown", (event) => {
+                const step = event.shiftKey ? 0.02 : 0.01;
+                if (event.key === "ArrowLeft") game.aim.x = clamp(game.aim.x - step, -0.095, 0.095);
+                else if (event.key === "ArrowRight") game.aim.x = clamp(game.aim.x + step, -0.095, 0.095);
+                else if (event.key === "ArrowUp") game.aim.y = clamp(game.aim.y - step, -0.11, 0.11);
+                else if (event.key === "ArrowDown") game.aim.y = clamp(game.aim.y + step, -0.11, 0.11);
+                else if (event.code === "Space") {
+                    event.preventDefault();
+                    shoot();
+                    return;
+                } else return;
+                event.preventDefault();
+                render();
+            });
+            startButton.addEventListener("click", startGame);
+            shootButton.addEventListener("click", shoot);
+
+            window.addEventListener("resize", resizeCanvas);
+            window.setInterval(() => {
+                if (!game.active) return;
+                game.timeLeft = Math.max(0, Math.ceil((game.endsAt - Date.now()) / 1000));
+                updateScoreboard();
+                if (game.timeLeft === 0) endGame();
+            }, 100);
+
+            resizeCanvas();
+            updateScoreboard();
+        })();
+    </script>
+</body>
+</html>

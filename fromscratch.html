@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Court Journal | Basketball</title>
+    <link rel="stylesheet" href="css/fromscratch.css">
+</head>
+<body>
+    <nav class="top-nav" aria-label="Main navigation">
+        <a class="brand" href="#top">The Court Journal</a>
+        <div class="nav-links">
+            <a href="index.html">Professional Home</a>
+            <a href="webapp.html">Shootout Game</a>
+            <a href="#tableau">Tableau</a>
+        </div>
+    </nav>
+
+    <header id="top" class="hero">
+        <div class="hero-overlay">
+            <p class="eyebrow">HOOPS, HISTORY &amp; HUSTLE</p>
+            <h1>Built for the Basketball Court</h1>
+            <p>Basketball rewards preparation, communication, and the courage to take the next shot.</p>
+        </div>
+    </header>
+
+    <main>
+        <section class="intro panel">
+            <div class="section-heading">
+                <p class="eyebrow">THE GAME</p>
+                <h2>Why Basketball Matters to Me</h2>
+            </div>
+            <div class="feature-grid">
+                <div class="feature-image">
+                    <img src="assets/img/basketball-court.jpg" alt="Basketball approaching the hoop and net">
+                </div>
+                <div class="feature-copy">
+                    <p>
+                        Basketball is a fast-moving mix of athleticism and decision-making.
+                        A successful team performs consistently, trusts its teammates, and
+                        communicates clearly under pressure.
+                    </p>
+                    <ol>
+                        <li>Core areas of the game
+                            <ul>
+                                <li>Shooting mechanics and footwork</li>
+                                <li>Team defense and positioning</li>
+                                <li>Passing and court awareness</li>
+                            </ul>
+                        </li>
+                        <li>Qualities every player develops
+                            <ul>
+                                <li>Discipline</li>
+                                <li>Leadership</li>
+                                <li>Resilience</li>
+                            </ul>
+                        </li>
+                    </ol>
+                </div>
+            </div>
+        </section>
+
+        <section class="video-section panel" id="basketball-video">
+            <div class="section-heading">
+                <p class="eyebrow">WATCH &amp; LEARN</p>
+                <h2>Featured Video</h2>
+            </div>
+            <div class="video-wrapper">
+                <iframe
+                    id="basketball-iframe"
+                    src="https://www.youtube.com/embed/gSFiirQXq_M?rel=0&modestbranding=1"
+                    title="Blue Christmas | BYU Vocal Point ft. Bear Bachmeier"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                    referrerpolicy="origin-when-cross-origin"
+                    allowfullscreen>
+                </iframe>
+            </div>
+            <p class="video-fallback">
+                If the embedded player is unavailable,
+                <a href="https://www.youtube.com/watch?v=gSFiirQXq_M" target="_blank" rel="noopener noreferrer">watch the video on YouTube</a>.
+            </p>
+            <script>
+                const basketballFrame = document.getElementById("basketball-iframe");
+                if (window.location.protocol === "http:" || window.location.protocol === "https:") {
+                    const embedUrl = new URL(basketballFrame.src);
+                    embedUrl.searchParams.set("origin", window.location.origin);
+                    basketballFrame.src = embedUrl.toString();
+                }
+            </script>
+        </section>
+
+        <section class="tableau-section panel" id="tableau">
+            <div class="section-heading">
+                <p class="eyebrow">DATA EXPLORER</p>
+                <h2>NBA Shot Trends</h2>
+            </div>
+            <div class="tableau-wrapper">
+                <div class="tableauPlaceholder" id="vizTableau" style="position: relative">
+                    <noscript>
+                        <a href="https://public.tableau.com/views/NBAShots_15945788351370/NBAShots?:showVizHome=no">
+                            <img alt="NBA Shots Tableau visualization preview" src="https://public.tableau.com/static/images/NB/NBAShots_15945788351370/NBAShots/1.png" style="border: none" />
+                        </a>
+                    </noscript>
+                    <object class="tableauViz" style="display:none;">
+                        <param name="host_url" value="https%3A%2F%2Fpublic.tableau.com%2F" />
+                        <param name="embed_code_version" value="3" />
+                        <param name="site_root" value="" />
+                        <param name="name" value="NBAShots_15945788351370/NBAShots" />
+                        <param name="tabs" value="no" />
+                        <param name="toolbar" value="yes" />
+                        <param name="static_image" value="https://public.tableau.com/static/images/NB/NBAShots_15945788351370/NBAShots/1.png" />
+                        <param name="animate_transition" value="yes" />
+                        <param name="display_static_image" value="yes" />
+                        <param name="display_spinner" value="yes" />
+                        <param name="display_overlay" value="yes" />
+                        <param name="display_count" value="yes" />
+                        <param name="language" value="en-US" />
+                    </object>
+                </div>
+            </div>
+        </section>
+
+        <section class="back-link panel">
+            <h2>Explore the Professional Side</h2>
+            <p>Visit Jackson's resume and portfolio page for education, experience, and skills.</p>
+            <a class="button" href="index.html">Return to Professional Page</a>
+        </section>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 The Court Journal</p>
+        <a href="#top">Back to top</a>
+    </footer>
+
+    <script type="module" src="https://public.tableau.com/javascripts/api/tableau.embedding.3.latest.min.js"></script>
+    <script>
+        const divElement = document.getElementById("vizTableau");
+        const vizElement = divElement.getElementsByTagName("object")[0];
+        vizElement.style.width = "100%";
+        vizElement.style.height = "720px";
+        const scriptElement = document.createElement("script");
+        scriptElement.src = "https://public.tableau.com/javascripts/api/viz_v1.js";
+        divElement.appendChild(scriptElement);
+    </script>
+</body>
+</html>
