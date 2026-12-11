@@ -92,23 +92,24 @@
         <section class="tableau-section panel" id="tableau">
             <div class="section-heading">
                 <p class="eyebrow">DATA EXPLORER</p>
-                <h2>NBA Shot Trends</h2>
+                <h2>NBA Shot Charts</h2>
+                <p class="tableau-description">Explore shot locations and attempts from the 2018–19 regular season. Select a player in the chart to view their shot map. <a href="https://public.tableau.com/views/NBAShotCharts_15795208182820/ShotChart?:showVizHome=no" target="_blank" rel="noopener noreferrer">Open the full-size chart</a>.</p>
             </div>
             <div class="tableau-wrapper">
                 <div class="tableauPlaceholder" id="vizTableau" style="position: relative">
                     <noscript>
-                        <a href="https://public.tableau.com/views/NBAShots_15945788351370/NBAShots?:showVizHome=no">
-                            <img alt="NBA Shots Tableau visualization preview" src="https://public.tableau.com/static/images/NB/NBAShots_15945788351370/NBAShots/1.png" style="border: none" />
+                        <a href="https://public.tableau.com/views/NBAShotCharts_15795208182820/ShotChart?:showVizHome=no">
+                            <img alt="NBA Shot Charts Tableau visualization preview" src="https://public.tableau.com/static/images/NB/NBAShotCharts_15795208182820/ShotChart/1.png" style="border: none" />
                         </a>
                     </noscript>
                     <object class="tableauViz" style="display:none;">
                         <param name="host_url" value="https%3A%2F%2Fpublic.tableau.com%2F" />
                         <param name="embed_code_version" value="3" />
                         <param name="site_root" value="" />
-                        <param name="name" value="NBAShots_15945788351370/NBAShots" />
+                        <param name="name" value="NBAShotCharts_15795208182820/ShotChart" />
                         <param name="tabs" value="no" />
-                        <param name="toolbar" value="yes" />
-                        <param name="static_image" value="https://public.tableau.com/static/images/NB/NBAShots_15945788351370/NBAShots/1.png" />
+                        <param name="toolbar" value="no" />
+                        <param name="static_image" value="https://public.tableau.com/static/images/NB/NBAShotCharts_15795208182820/ShotChart/1.png" />
                         <param name="animate_transition" value="yes" />
                         <param name="display_static_image" value="yes" />
                         <param name="display_spinner" value="yes" />
@@ -136,10 +137,37 @@
     <script>
         const divElement = document.getElementById("vizTableau");
         const vizElement = divElement.getElementsByTagName("object")[0];
-        vizElement.style.width = "100%";
-        vizElement.style.height = "720px";
+        const tableauWrapper = divElement.parentElement;
+        const tableauWidth = 1200;
+        const tableauHeight = 827;
+
+        const fitTableau = () => {
+            const scale = Math.min(1, tableauWrapper.clientWidth / tableauWidth);
+            divElement.style.position = "absolute";
+            divElement.style.left = `${(tableauWrapper.clientWidth - tableauWidth * scale) / 2}px`;
+            divElement.style.top = "0";
+            divElement.style.width = `${tableauWidth}px`;
+            divElement.style.height = `${tableauHeight}px`;
+            divElement.style.transform = `scale(${scale})`;
+            divElement.style.transformOrigin = "top left";
+            tableauWrapper.style.minHeight = "0";
+            tableauWrapper.style.height = `${tableauHeight * scale}px`;
+
+            const tableauFrame = divElement.querySelector("iframe");
+            if (tableauFrame) {
+                tableauFrame.style.width = `${tableauWidth}px`;
+                tableauFrame.style.height = `${tableauHeight}px`;
+            }
+        };
+
+        const tableauObserver = new MutationObserver(fitTableau);
+        tableauObserver.observe(divElement, { childList: true });
+        window.addEventListener("resize", fitTableau);
+        fitTableau();
+
         const scriptElement = document.createElement("script");
         scriptElement.src = "https://public.tableau.com/javascripts/api/viz_v1.js";
+        scriptElement.onload = fitTableau;
         divElement.appendChild(scriptElement);
     </script>
 </body>

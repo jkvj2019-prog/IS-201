@@ -8,9 +8,9 @@ html {
 
 body {
     margin: 0;
-    color: #20262d;
-    background-color: #ece8df;
-    background-image: linear-gradient(rgba(236, 232, 223, 0.94), rgba(236, 232, 223, 0.94)),
+    color: #1c2733;
+    background-color: #f1f4f7;
+    background-image: linear-gradient(rgba(241, 244, 247, 0.95), rgba(241, 244, 247, 0.95)),
         url("../assets/img/basketball-court.jpg");
     background-size: cover;
     background-attachment: fixed;
@@ -181,7 +181,39 @@ main {
 }
 
 .tableau-wrapper {
-    min-height: 720px;
+    min-height: 0;
+    aspect-ratio: 1200 / 827;
+}
+
+.tableau-section {
+    color: #1c2733;
+    background-color: #ffffff;
+    border-color: #d7d1c4;
+}
+
+.tableau-section .section-heading h2 {
+    color: #172a46;
+}
+
+.tableau-section .eyebrow {
+    color: #a9521f;
+}
+
+.tableau-description {
+    margin: -0.75rem 0 1.25rem;
+    color: #64717e;
+    line-height: 1.5;
+}
+
+.tableau-description a {
+    color: #a9521f;
+    font-weight: 700;
+}
+
+.tableau-section .tableau-wrapper {
+    background-color: #f5f7fa;
+    border: 1px solid #d5dce3;
+    border-radius: 4px;
 }
 
 .back-link {
@@ -251,7 +283,4 @@ footer a {
         padding: 1.25rem;
     }
 
-    .tableau-wrapper {
-        min-height: 500px;
-    }
 }
